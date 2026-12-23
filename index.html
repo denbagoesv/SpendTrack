@@ -3,44 +3,120 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Expense & Budget Visualizer</title>
+  <title>Simpeno — Expense &amp; Budget Visualizer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315803d'/%3E%3Cpath d='M16 6v20M20.5 10.5c0-1.9-2-3.5-4.5-3.5s-4.5 1.4-4.5 3.3c0 2.1 2 2.9 4.5 3.5 2.5.6 4.5 1.4 4.5 3.7 0 2-2 3.5-4.5 3.5s-4.5-1.6-4.5-3.5' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
-<header>
+<header class="topbar">
   <div class="header-inner">
-    <div class="inner">
-      <h1>💲 SpendTrack</h1>
-      <p>Expense & Budget Visualizer</p>
+    <div class="brand">
+      <img src="assets/simpeno-logo.png" alt="Simpeno" class="brand-logo" />
+      <span class="brand-tagline">Expense &amp; Budget Visualizer</span>
     </div>
-    <button class="btn-theme" id="themeToggle" aria-label="Toggle dark/light mode">🌙</button>
+    <div class="header-actions">
+      <button type="button" class="btn-icon-text" id="exportCsvBtn" title="Export transactions to CSV">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>Export CSV</span>
+      </button>
+      <button type="button" class="btn-theme" id="themeToggle" aria-label="Toggle dark/light mode" title="Toggle theme"></button>
+    </div>
   </div>
 </header>
 
-<section class="balance-card" id="balanceCard" aria-label="Total spending summary">
-  <div class="balance-inner">
-    <div class="balance-total">
-      <div class="label">Total Spent</div>
-      <div class="amount" id="totalAmount">Rp 0</div>
-      <div class="meta" id="totalMeta">0 transactions</div>
+<section class="summary-band" aria-label="Spending overview">
+  <div class="summary-inner">
+    <div class="balance-card" id="balanceCard">
+      <div class="balance-top">
+        <div class="balance-total">
+          <div class="label">Total Spent</div>
+          <div class="amount" id="totalAmount">Rp 0</div>
+          <div class="meta" id="totalMeta">0 transactions</div>
+        </div>
+        <div class="budget-pill" id="budgetPill" hidden>
+          <span class="budget-pill-label" id="budgetPillLabel">Remaining</span>
+          <span class="budget-pill-val" id="budgetPillVal">Rp 0</span>
+        </div>
+      </div>
+      <div class="progress-wrap" id="heroProgressWrap" hidden>
+        <div class="progress-track">
+          <div class="progress-fill" id="heroProgressFill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="heroProgressPct">0% used</span>
+          <span id="heroProgressLimit">Limit: Rp 0</span>
+        </div>
+      </div>
     </div>
-    <div class="stats-row">
+
+    <div class="stats-grid">
       <div class="stat-chip food">
+        <div class="stat-head">
+          <span class="stat-icon food" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+              <path d="M7 2v20" />
+              <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+            </svg>
+          </span>
+          <span class="stat-lbl">Food</span>
+        </div>
         <div class="stat-val" id="statFood">Rp 0</div>
-        <div class="stat-lbl">🍜 Food</div>
       </div>
+
       <div class="stat-chip transport">
+        <div class="stat-head">
+          <span class="stat-icon transport" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+              <circle cx="7" cy="17" r="2" />
+              <path d="M9 17h6" />
+              <circle cx="17" cy="17" r="2" />
+            </svg>
+          </span>
+          <span class="stat-lbl">Transport</span>
+        </div>
         <div class="stat-val" id="statTransport">Rp 0</div>
-        <div class="stat-lbl">🚗 Transport</div>
       </div>
+
+      <div class="stat-chip bills">
+        <div class="stat-head">
+          <span class="stat-icon bills" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+              <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+              <path d="M12 17.5v.5" />
+              <path d="M12 6v.5" />
+            </svg>
+          </span>
+          <span class="stat-lbl">Bills</span>
+        </div>
+        <div class="stat-val" id="statBills">Rp 0</div>
+      </div>
+
       <div class="stat-chip fun">
+        <div class="stat-head">
+          <span class="stat-icon fun" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="6" y1="11" x2="10" y2="11" />
+              <line x1="8" y1="9" x2="8" y2="13" />
+              <line x1="15" y1="12" x2="15.01" y2="12" />
+              <line x1="18" y1="10" x2="18.01" y2="10" />
+              <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />
+            </svg>
+          </span>
+          <span class="stat-lbl">Fun</span>
+        </div>
         <div class="stat-val" id="statFun">Rp 0</div>
-        <div class="stat-lbl">🎮 Fun</div>
       </div>
     </div>
   </div>
@@ -57,40 +133,50 @@
         <form id="txnForm" onsubmit="handleSubmit(event)">
           <div class="input-group">
             <label for="itemName">Item Name</label>
-            <input type="text" id="itemName" placeholder="e.g. Ngopi pagi" maxlength="60" />
+            <input type="text" id="itemName" placeholder="e.g. Morning coffee" maxlength="60" />
           </div>
           <div class="row2">
             <div class="input-group">
               <label for="itemAmount">Amount (Rp)</label>
-              <input type="number" id="itemAmount" placeholder="0" min="0" />
+              <input type="number" id="itemAmount" placeholder="0" min="0" step="any" />
             </div>
             <div class="input-group">
               <label for="itemCategory">Category</label>
               <select id="itemCategory">
-                <option value="food">🍜 Food</option>
-                <option value="transport">🚗 Transport</option>
-                <option value="fun">🎮 Fun</option>
+                <option value="food">Food</option>
+                <option value="transport">Transport</option>
+                <option value="bills">Bills</option>
+                <option value="fun">Fun</option>
               </select>
             </div>
           </div>
-          <button type="submit" class="btn-add">+ Add Transaction</button>
+          <button type="submit" class="btn-add">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Add Transaction</span>
+          </button>
         </form>
       </section>
 
       <section class="card" aria-label="Spending limit">
-        <h2 class="section-title">Spending Limit</h2>
-        <div class="limit-row">
-          <div class="input-group" style="margin:0; flex:1;">
-            <label for="limitInput">Alert me when total exceeds (Rp)</label>
-            <input type="number" id="limitInput" placeholder="e.g. 500000" min="0" />
-          </div>
-          <button class="btn-set-limit" onclick="setLimit()">Set</button>
+        <div class="card-head-row">
+          <h2 class="section-title" style="margin-bottom:0">Spending Limit</h2>
+          <button type="button" class="btn-text-muted" id="resetLimitBtn" hidden>Reset</button>
         </div>
+        <form class="limit-row" id="limitForm" onsubmit="setLimit(event)">
+          <div class="input-group" style="margin:0; flex:1;">
+            <label for="limitInput">Alert when total exceeds (Rp)</label>
+            <input type="number" id="limitInput" placeholder="e.g. 500000" min="0" step="any" />
+          </div>
+          <button type="submit" class="btn-set-limit">Set</button>
+        </form>
         <div class="limit-status" id="limitStatus"></div>
       </section>
 
       <section class="card" aria-label="Spending chart">
-        <h2 class="section-title">Spending Chart</h2>
+        <h2 class="section-title">Spending Distribution</h2>
         <div class="chart-wrap">
           <canvas id="pieChart" role="img" aria-label="Doughnut chart of spending by category"></canvas>
           <div class="chart-center" aria-hidden="true">
@@ -98,10 +184,11 @@
             <div class="cc-lbl">top category</div>
           </div>
         </div>
-        <div class="chart-legend" aria-hidden="true">
-          <div class="legend-item"><div class="legend-dot" style="background:#00d68f"></div>Food</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#4cc9f0"></div>Transport</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#ffd166"></div>Fun</div>
+        <div class="chart-legend" id="chartLegend" aria-hidden="true">
+          <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div>Food</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#14b8a6"></div>Transport</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#38bdf8"></div>Bills</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#eab308"></div>Fun</div>
         </div>
       </section>
 
@@ -110,35 +197,88 @@
     <!-- RIGHT COLUMN: transactions -->
     <div class="col-right">
 
-      <section aria-label="Transaction list">
+      <section class="card txn-panel" aria-label="Transaction list">
         <div class="txn-header">
-          <h2 class="section-title" style="margin-bottom:0">Transactions</h2>
-          <div class="txn-controls">
-            <label for="sortSelect" class="sr-only">Sort by</label>
-            <select id="sortSelect" class="sort-select" onchange="render()">
-              <option value="date">Latest</option>
-              <option value="amount-desc">Amount ↓</option>
-              <option value="amount-asc">Amount ↑</option>
-              <option value="category">Category</option>
-            </select>
+          <div class="txn-title-group">
+            <h2 class="section-title" style="margin-bottom:0">Transactions</h2>
             <span class="txn-count" id="txnCount">0 items</span>
           </div>
+          <div class="txn-controls">
+            <label for="sortSelect" class="sr-only">Sort by</label>
+            <select id="sortSelect" class="sort-select" onchange="renderList()">
+              <option value="date">Latest</option>
+              <option value="amount-desc">Highest</option>
+              <option value="amount-asc">Lowest</option>
+              <option value="category">Category</option>
+            </select>
+            <button type="button" class="btn-clear-all" id="clearAllBtn" hidden>Clear All</button>
+          </div>
         </div>
-        <div class="card txn-card">
-          <ul class="txn-list" id="txnList">
-            <li>
-              <div class="empty-state">
-                <div class="emoji" aria-hidden="true">🧾</div>
-                <p>No transactions yet.<br>Add one above to get started!</p>
-              </div>
-            </li>
-          </ul>
+
+        <div class="txn-toolbar">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="search" id="searchInput" placeholder="Search transactions..." aria-label="Search transactions" />
+          </div>
+          <div class="filter-pills" id="filterPills" role="tablist" aria-label="Filter by category">
+            <button type="button" class="filter-pill active" data-filter="all">All</button>
+            <button type="button" class="filter-pill" data-filter="food">Food</button>
+            <button type="button" class="filter-pill" data-filter="transport">Transport</button>
+            <button type="button" class="filter-pill" data-filter="bills">Bills</button>
+            <button type="button" class="filter-pill" data-filter="fun">Fun</button>
+          </div>
         </div>
+
+        <ul class="txn-list" id="txnList"></ul>
       </section>
 
     </div>
   </div>
 </main>
+
+<!-- Edit Transaction Modal -->
+<div class="modal-backdrop" id="editModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-header">
+      <h3 id="editModalTitle">Edit Transaction</h3>
+      <button type="button" class="btn-icon-only" id="closeModalBtn" aria-label="Close modal">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <form id="editForm" onsubmit="saveEdit(event)">
+      <input type="hidden" id="editId" />
+      <div class="input-group">
+        <label for="editName">Item Name</label>
+        <input type="text" id="editName" maxlength="60" required />
+      </div>
+      <div class="row2">
+        <div class="input-group">
+          <label for="editAmount">Amount (Rp)</label>
+          <input type="number" id="editAmount" min="0" step="any" required />
+        </div>
+        <div class="input-group">
+          <label for="editCategory">Category</label>
+          <select id="editCategory">
+            <option value="food">Food</option>
+            <option value="transport">Transport</option>
+            <option value="bills">Bills</option>
+            <option value="fun">Fun</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelModalBtn">Cancel</button>
+        <button type="submit" class="btn-add" style="width:auto; padding: 11px 22px;">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
